@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /agent.html
+Disallow: /status.html
+Disallow: /ticket.html
+Sitemap: https://flywiseair.netlify.app/sitemap.xml
