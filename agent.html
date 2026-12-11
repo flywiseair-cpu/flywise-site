@@ -251,6 +251,7 @@ function reqCard(x){const mine=x.assigned_to===S.me.id,free=!x.assigned_to,ph=di
    ${(mine||isAdm())?`<select data-rst="${x.id}" aria-label="Status">${Object.entries(RST).map(([k,v])=>`<option value="${k}"${k===x.status?" selected":""}>${v}</option>`).join("")}</select>`:""}
    ${isAdm()?`<select data-asg="${x.id}" aria-label="Responsável"><option value="">Sem responsável</option>${S.profiles.filter(p=>p.active).map(p=>`<option value="${p.id}"${p.id===x.assigned_to?" selected":""}>${esc(p.name||p.email)}</option>`).join("")}</select>`:""}
    ${x.trip!=="Multi-city"&&x.depart?`<button class="btn ghost sm" data-gf="${x.id}" data-gdir="out">Preços Google · ida</button>${x.return_date?`<button class="btn ghost sm" data-gf="${x.id}" data-gdir="ret">Preços Google · volta</button>`:""}`:""}
+   ${(mine||isAdm())?`<button class="btn ghost sm" data-cpem="${x.id}">📋 Copiar para emitir</button>`:""}
    ${(mine||isAdm())&&x.status!=="issued"?`<button class="btn acc sm" data-emreq="${x.id}">Criar emissão</button>`:""}
   </div><div class="gfbox" id="gf${x.id}">${S.GF[x.id]||""}</div><div class="gfbox" id="sm${x.id}">${S.SM[x.id]||""}</div>${qBox(x)}
   <details><summary>Ver pedido completo e anotações</summary><pre>${esc(x.summary||"")}</pre>
@@ -289,7 +290,7 @@ function qBox(x){const L=String(x.quote_ids||"").split(",").map(v=>S.Q[v.trim()]
    <td class="n"><b>${num(q.miles).toLocaleString("pt-BR")}</b><br><span class="hint">${pax} pax: ${(num(q.miles)*pax).toLocaleString("pt-BR")}</span></td><td class="n">${money(q.taxes,q.tax_cur||"BRL")}</td>
    ${adm?`<td class="n">${dual(q.cost_usd,r)}</td><td class="n ${num(q.profit_usd)<minP?"lowp":"pos"}">${dual(q.profit_usd,r)}</td>`:""}</tr>`).join("")}</tbody></table></div>
   <p class="hint">Cotação feita pelo site quando o cliente buscou (${when}, NY). Milhas mudam: confira no site do programa antes de emitir.</p></div>`}
-const EP=[["SMILES","Smiles"],["AZUL_INTERLINE","Azul Pelo Mundo"],["AZUL","Azul (voos Azul)"],["LATAM","LATAM Pass"],["AADVANTAGE","AAdvantage"],["DELTA","Delta SkyMiles"]];
+const EP=[["SMILES","Smiles"],["SMILES_CONCIERGE","Smiles (cias parceiras)"],["AZUL_INTERLINE","Azul Pelo Mundo"],["AZUL","Azul (voos Azul)"],["LATAM","LATAM Pass"],["AADVANTAGE","AAdvantage"],["DELTA","Delta SkyMiles"]];
 const epSel=()=>{try{const v=JSON.parse(localStorage.getItem("fwEP")||"null");if(Array.isArray(v)&&v.length)return v}catch(_){}return (S.set&&S.set.eco_programs)||["SMILES","AZUL_INTERLINE","LATAM"]};
 function smForm(id,dir){const x=S.req.find(r=>r.id===id),box=$("sm"+id);if(!x||!box)return;const out=dir==="out";
   let o=String(x.from_codes||tags(x.from_txt)).split(",").filter(Boolean),d=String(x.to_codes||tags(x.to_txt)).split(",").filter(Boolean);if(!out)[o,d]=[d,o];
@@ -492,19 +493,21 @@ function vCfg(){const M=(S.set&&S.set.milheiros)||{};
   <p class="hint" style="margin:0">Valores usados para preencher automaticamente cada nova emissão. Mudar aqui não altera emissões antigas.</p>
   <div class="fg">${PROGS.map(p=>`<label class="l s2">Milheiro ${esc(p==="Other"?"Outros programas":p)}<span style="display:flex;gap:6px"><input type="number" step="0.01" min="0" data-mv="${esc(p)}" value="${esc((M[p]||{}).v??0)}"><select data-mc="${esc(p)}" style="max-width:90px">${opts(["BRL","USD"],(M[p]||{}).cur||"BRL")}</select></span></label>`).join("")}
   <label class="l s2">Câmbio padrão (R$ por US$)<input type="number" step="0.0001" min="0" id="cfx" value="${esc(S.set?S.set.fx:5.1)}"></label>
-  <label class="l">Desconto sobre o Google (%)<input type="number" step="1" min="0" max="90" id="cdisc" value="${esc(S.set&&S.set.discount_pct!=null?S.set.discount_pct:20)}"></label>
+  <label class="l">Desconto máximo sobre o Google (%)<input type="number" step="1" min="0" max="90" id="cdisc" value="${esc(S.set&&S.set.discount_pct!=null?S.set.discount_pct:20)}"></label>
   <label class="l">Lucro mínimo por passageiro (US$)<input type="number" step="1" min="0" id="cmin" value="${esc(S.set&&S.set.min_profit_usd!=null?S.set.min_profit_usd:50)}"></label>
+  <label class="l">Economia mínima para o cliente (US$)<input type="number" step="1" min="0" id="cmsave" value="${esc(S.set&&S.set.min_save_usd!=null?S.set.min_save_usd:10)}"></label>
+  <label class="l">Lucro nos voos só em milhas, sem Google (US$)<input type="number" step="1" min="0" id="cmx" value="${esc(S.set&&S.set.min_profit_extra_usd!=null?S.set.min_profit_extra_usd:50)}"></label>
   <label class="l s2">Preço flywise no site<select id="cmode">${opts([["off","Desligado"],["team","Só a equipe logada (teste)"],["all","Todos os clientes"]],S.set&&S.set.rc_price_mode||"team")}</select></label>
   <label class="l">Validade do preço flywise (horas)<input type="number" step="0.5" min="0.5" id="cvalid" value="${esc(S.set&&S.set.offer_valid_hours!=null?S.set.offer_valid_hours:2)}"></label>
   <div class="l s2" style="grid-column:1/-1">Programas que o preço flywise do site consulta (Economilha)<span class="eps">${EP.map(([k,l])=>`<label><input type="checkbox" data-cep value="${k}"${((S.set&&S.set.eco_programs)||["SMILES","AZUL_INTERLINE","LATAM"]).includes(k)?" checked":""}> ${l}</label>`).join("")}</span><span class="hint">Cada programa marcado gasta 1 busca por rota pesquisada no site (o resultado fica guardado 6 h). Só entra no cálculo o programa que tiver milheiro preenchido acima.</span></div></div>
-  <p class="hint" style="margin:0">Preço flywise = Google − desconto. Ele só aparece no site quando a função calcula, com as milhas dos programas marcados e o seu milheiro, que o lucro por passageiro fica acima do mínimo. No modo de teste, só quem está logado nesta Área do Agente, no mesmo navegador, vê os preços flywise no site.</p>
+  <p class="hint" style="margin:0">Preço flywise = Google − desconto máximo. Se assim não sobrar o lucro mínimo, o desconto diminui sozinho (preço = custo + lucro mínimo), desde que o cliente ainda economize pelo menos a economia mínima. Ele só aparece no site quando a função calcula, com as milhas dos programas marcados e o seu milheiro, que o lucro por passageiro fica acima do mínimo. No modo de teste, só quem está logado nesta Área do Agente, no mesmo navegador, vê os preços flywise no site.</p>
   <button class="btn acc" type="submit" style="align-self:flex-start">Salvar configurações</button></form>
   <div class="card" style="max-width:720px;margin-top:14px;display:flex;flex-direction:column;gap:10px"><h3>Economilha</h3><p class="hint" style="margin:0">Veja quantas buscas ainda restam no seu plano.</p><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn ghost" type="button" id="bQuota">Ver saldo de buscas</button><span class="hint" id="qOut"></span></div></div>
   <div class="card" style="max-width:720px;margin-top:14px;display:flex;flex-direction:column;gap:10px"><h3>Backup e exportação</h3>
   <p class="hint" style="margin:0">O plano grátis do Supabase não deixa baixar cópias de segurança. Baixe aqui de vez em quando (uma vez por semana é uma boa ideia) e guarde no seu computador ou no Google Drive.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-exp="req">Pedidos (planilha)</button><button class="btn" type="button" data-exp="em">Emissões + financeiro (planilha)</button><button class="btn ghost" type="button" data-exp="json">Backup completo (.json)</button></div></div>`;
   $("fCfg").addEventListener("submit",async e=>{e.preventDefault();const m={};PROGS.forEach(p=>{m[p]={v:num(document.querySelector(`[data-mv="${p}"]`).value),cur:document.querySelector(`[data-mc="${p}"]`).value}});
-    const pv={milheiros:m,fx:num($("cfx").value)||5.1,discount_pct:num($("cdisc").value),min_profit_usd:num($("cmin").value),rc_price_mode:$("cmode").value,offer_valid_hours:num($("cvalid").value)||2,eco_programs:[...document.querySelectorAll("[data-cep]:checked")].map(c=>c.value)};const r=await sb.from("settings").update(pv).eq("id",1);if(r.error){toast(r.error.message);return}Object.assign(S.set,pv);S.pricing={fx:pv.fx,discount_pct:pv.discount_pct,min_profit_usd:pv.min_profit_usd};S.pubfx=pv.fx;S.GF={};toast("Configurações salvas")});
+    const pv={milheiros:m,fx:num($("cfx").value)||5.1,discount_pct:num($("cdisc").value),min_profit_usd:num($("cmin").value),min_save_usd:num($("cmsave").value),min_profit_extra_usd:num($("cmx").value),rc_price_mode:$("cmode").value,offer_valid_hours:num($("cvalid").value)||2,eco_programs:[...document.querySelectorAll("[data-cep]:checked")].map(c=>c.value)};const r=await sb.from("settings").update(pv).eq("id",1);if(r.error){toast(r.error.message);return}Object.assign(S.set,pv);S.pricing={fx:pv.fx,discount_pct:pv.discount_pct,min_profit_usd:pv.min_profit_usd};S.pubfx=pv.fx;S.GF={};toast("Configurações salvas")});
   $("bQuota").addEventListener("click",async()=>{const o=$("qOut");o.textContent="Consultando…";try{const {data,error}=await sb.functions.invoke("rcprice",{body:{quota:true}});if(error){let m=error.message;try{const b=await error.context.json();m=b.error||m}catch(_){}throw new Error(m)}
     const q=data&&data.quota||{},pick=k=>Object.keys(q).find(z=>z.toLowerCase().includes(k));const L=pick("limit"),C=pick("consum")||pick("used"),Rm=pick("remain");
     o.textContent=Rm?`Restam ${q[Rm]} buscas`+(L?` de ${q[L]}`:"")+(C?` · usadas ${q[C]}`:""):JSON.stringify(q).slice(0,300)}catch(e){o.textContent="Erro: "+(e.message||e)}})}
@@ -523,6 +526,21 @@ async function exportAll(kind){toast("Preparando arquivo…");const day=loc();
   dl(`flywise-backup-${day}.json`,JSON.stringify({exported_at:new Date().toISOString(),settings:st.data,profiles:p.data,requests:R,emissions:E,search_log:lg.data||[]},null,1),"application/json")}
 
 /* ---------- eventos gerais ---------- */
+/* Copiar para emitir: tudo o que o agente precisa para emitir no site do programa */
+function emText(x){const pax=[x.adults&&x.adults+" adulto(s)",x.children&&x.children+" criança(s)",x.lap_infants&&x.lap_infants+" bebê(s) de colo"].filter(Boolean).join(", ");
+  const n=Math.max(1,num(x.adults))+num(x.children),lab=k=>(EP.find(e=>e[0]===k)||[k,k])[1];
+  const Q=String(x.quote_ids||"").split(",").map(v=>S.Q[v.trim()]).filter(Boolean);
+  const qLine=q=>`   ✈ ${q.nums} · ${q.from_code} ${q.dep} → ${q.to_code} · ${fmtD(q.dep_date)}\n   ${lab(q.prog)}: ${num(q.miles).toLocaleString("pt-BR")} milhas/pessoa (${(num(q.miles)*n).toLocaleString("pt-BR")} no total) · taxas ${money(q.taxes,q.tax_cur||"BRL")}/pessoa`;
+  const L=[`EMISSÃO flywise · ${x.request_code||"#"+x.id}`,`Rota: ${x.trip==="Multi-city"?(x.legs||""):(x.from_txt||"")+" → "+(x.to_txt||"")}`,
+    `Datas: ${x.trip==="Multi-city"?"multidestinos":fmtD(x.depart)+(x.return_date?" – "+fmtD(x.return_date):" (só ida)")}`,`Passageiros: ${pax||"-"} · Cabine: ${x.cabin||"-"}`];
+  if(x.chosen_out)L.push("","IDA escolhida: "+x.chosen_out);
+  if(x.chosen_ret)L.push("VOLTA escolhida: "+x.chosen_ret);
+  if(Q.length)L.push("","Cotação em milhas (feita pelo site, confira antes de emitir):",...Q.map(qLine));
+  L.push("",`Cliente: ${x.name||"-"} · ${x.phone||"-"}${x.email?" · "+x.email:""} · prefere ${x.contact||"-"}`);
+  if(x.notes)L.push("Observações: "+x.notes);
+  return L.join("\n")}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-cpem]");if(!b)return;const x=S.req.find(r=>String(r.id)===b.dataset.cpem);if(!x)return;const tx=emText(x);
+  try{await navigator.clipboard.writeText(tx);toast("Dados da emissão copiados")}catch(_){prompt("Copie os dados:",tx)}});
 document.addEventListener("click",async e=>{const l=e.target.closest("[data-stl]");if(!l)return;e.preventDefault();const u=new URL("status.html?t="+l.dataset.stl,location.href).href;
   try{await navigator.clipboard.writeText(u);toast("Link de status copiado — cole no WhatsApp do cliente")}catch(_){prompt("Copie o link:",u)}});
 document.addEventListener("click",async e=>{const t=e.target.closest("button,[data-rf]");if(!t)return;const d=t.dataset;

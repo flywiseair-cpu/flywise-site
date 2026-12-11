@@ -72,7 +72,7 @@ function render(){document.documentElement.lang=lang;document.title="flywise · 
    <div class="r"><div class="ap">${esc(s.to)}</div><div class="tm">${esc(tfmt(s.arr))}</div><div class="dt">${esc(dfmt(addD(s.date,+s.plus||0)))}</div></div></div>`).join("")}</div>
   ${(D.passengers||[]).length?`<div><h2>${esc(t("pax"))}</h2><table><thead><tr><th>${esc(t("name"))}</th><th>${esc(t("type"))}</th><th>${esc(t("tkt"))}</th></tr></thead><tbody>${D.passengers.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(t(p.type)||p.type||"")}</td><td>${esc(p.ticket||"—")}</td></tr>`).join("")}</tbody></table></div>`:""}
   <div class="notes"><b>${esc(t("tips"))}</b><ul><li>${esc(t("t1"))}</li><li>${esc(t("t2"))}</li><li>${esc(t("t3"))}</li><li>${esc(t("t4"))}</li></ul></div></div>
-  <div class="ft"><span><b>flywise</b> · ${esc(t("help"))}</span><span>WhatsApp / text / call: <b>+1 (848) 266-8551</b></span><span data-mailtxt>rcflights10@gmail.com</span></div></article>`}
+  <div class="ft"><span><b>flywise</b> · ${esc(t("help"))}</span><span>WhatsApp / text / call: <b>+1 (848) 266-8551</b></span><span data-mailtxt>flywiseair@gmail.com</span></div></article>`}
 document.querySelectorAll("[data-l]").forEach(b=>b.addEventListener("click",()=>{lang=b.dataset.l;render()}));
 $("print").addEventListener("click",()=>window.print());
 (async()=>{if(!T[lang])lang=null;const tok=P.get("t");
