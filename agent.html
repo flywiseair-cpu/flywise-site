@@ -1125,9 +1125,10 @@ setInterval(async()=>{if(!S.me||document.getElementById("vApp").hidden)return;co
     if(NW.on){beep();if("Notification" in window&&Notification.permission==="granted"){const x=data[0];try{new Notification(data.length>1?`${data.length} pedidos novos · flywise`:(x.kind==="alert"?"Novo alerta de preço":"Novo pedido")+" · flywise",{body:`${x.name||""} · ${(x.from_txt||"").split(" (")[0]} → ${(x.to_txt||"").split(" (")[0]}`})}catch(e){}}}
     toast(data.length>1?`${data.length} pedidos novos`:"Pedido novo: "+(data[0].name||""));await loadAll();route_()}catch(e){}},45000);
 /* Dados dos passageiros (só a equipe vê) */
-async function loadPax(){S.PX={};const codes=[...new Set(S.req.map(x=>x.request_code).filter(Boolean))];
+async function loadPax(){const PX={},seen=new Set(),codes=[...new Set(S.req.map(x=>x.request_code).filter(Boolean))];
   for(let i=0;i<codes.length;i+=80){const {data,error}=await sb.from("passengers").select("*").in("request_code",codes.slice(i,i+80)).order("idx");if(error){if(!/passengers/.test(error.message))toast("Passageiros: "+error.message);break}
-    (data||[]).forEach(p=>(S.PX[p.request_code]=S.PX[p.request_code]||[]).push(p))}}
+    (data||[]).forEach(p=>{if(seen.has(p.id))return;seen.add(p.id);(PX[p.request_code]=PX[p.request_code]||[]).push(p)})}
+  S.PX=PX}
 const DOCL={passport:"Passaporte",id:"Identidade",rg:"RG"},PTL={ad:"adulto",ch:"criança",inf:"bebê"};
 const paxLine=p=>`${p.idx}. ${p.first_name||""} ${p.last_name||""} · ${PTL[p.ptype]||p.ptype||""} · ${p.sex||"-"} · nasc. ${fmtD(p.dob)} · ${DOCL[p.doc_type]||p.doc_type||""} ${p.doc_number||""} · emissão ${p.doc_country||"-"} · nac. ${p.nationality||"-"} · validade ${fmtD(p.doc_expiry)}${p.special?" · ⚠ "+p.special:""}`;
 function paxBox(x){const L=S.PX[x.request_code]||[];

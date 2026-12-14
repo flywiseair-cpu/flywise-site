@@ -24,7 +24,7 @@ body{margin:0;background:#e9eef5;color:var(--ink);font:15px/1.5 Inter,system-ui,
 .bd{padding:22px 24px;display:flex;flex-direction:column;gap:20px}
 h1{font:700 26px Poppins,Inter,sans-serif;margin:0}
 h2{font:700 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px}
-.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .steps li{text-align:center;font-size:13px;color:var(--mut);font-weight:600}
 .steps li::before{content:"";display:block;height:8px;border-radius:99px;background:var(--line);margin-bottom:8px}
 .steps li.on{color:var(--ink)}.steps li.on::before{background:var(--acc)}
@@ -40,7 +40,7 @@ h2{font:700 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;
 .ft{border-top:1px dashed var(--line);padding:14px 24px;font-size:13px;color:var(--mut)}
 .ft a{color:var(--sky)}
 .empty{max-width:520px;margin:60px auto;background:#fff;border-radius:18px;padding:28px;text-align:center}
-@media(max-width:560px){.info{grid-template-columns:minmax(0,1fr)}.steps li{font-size:11px}}
+@media(max-width:560px){.info{grid-template-columns:minmax(0,1fr)}.steps li{font-size:10px;line-height:1.2}}
 
 .pxc{border:1px solid #dbe3ef;border-radius:14px;padding:14px 16px;margin-top:6px}
 .pxc p{margin:6px 0 10px}
