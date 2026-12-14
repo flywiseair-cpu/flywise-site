@@ -41,6 +41,18 @@ h2{font:700 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;
 .ft a{color:var(--sky)}
 .empty{max-width:520px;margin:60px auto;background:#fff;border-radius:18px;padding:28px;text-align:center}
 @media(max-width:560px){.info{grid-template-columns:minmax(0,1fr)}.steps li{font-size:11px}}
+
+.pxc{border:1px solid #dbe3ef;border-radius:14px;padding:14px 16px;margin-top:6px}
+.pxc p{margin:6px 0 10px}
+.pxc fieldset{border:1px solid #dbe3ef;border-radius:12px;margin:0 0 12px;padding:10px 12px}
+.pxc legend{font-weight:700;padding:0 6px}
+.pxg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.pxg{grid-template-columns:minmax(0,1fr)}}
+.pxg label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.pxg input,.pxg select{min-height:42px;border:1.5px solid #cfd8e6;border-radius:10px;padding:0 10px;font-size:16px;background:#fff;color:#111}
+.pxc .ok{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:6px 0}
+.xw{color:#b4441c;font-size:13px;font-weight:600;min-height:0}
+.pxdone{color:#12804a;font-weight:700}
 </style>
 </head>
 <body>
@@ -52,16 +64,16 @@ h2{font:700 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;
 <script>
 const US="18482668551",BR="5511989135786",MAIL=(window.RC_CONFIG||{}).email||"flywiseair@gmail.com";
 const T={
-en:{st:"Request status",req:"Request",hi:n=>n?`Hi ${n}!`:"Hello!",steps:["Received","Quoted","Paid","Ticket issued"],
- m:{new:"We received your request and our team is preparing your quote. We usually reply within a few hours (New York time).",quoted:"Your quote has been sent. Check your WhatsApp, text messages or email. Questions? Talk to us below.",paid:"Payment received. We're issuing your ticket now and will send it to you shortly.",issued:"Your ticket has been issued. Have a great trip!",lost:"This request is closed. Need a new quote? Just send us a message."},
+en:{st:"Request status",req:"Request",hi:n=>n?`Hi ${n}!`:"Hello!",steps:["Received","Quoted","Accepted","Paid","Ticket issued"],
+ m:{new:"We received your request and our team is preparing your quote. We usually reply within a few hours (New York time).",quoted:"Your quote has been sent. Check your WhatsApp, text messages or email. Questions? Talk to us below.",waiting:"You accepted the quote. We'll confirm payment with you and issue your ticket right away.",paid:"Payment received. We're issuing your ticket now and will send it to you shortly.",issued:"Your ticket has been issued. Have a great trip!",lost:"This request is closed. Need a new quote? Just send us a message."},
  route:"Route",dates:"Dates",pax:"Passengers",cabin:"Cabin",chosen:"Flights you picked",tk:"View my itinerary",wa:"WhatsApp",mail:"Email",newq:"New quote",
  ad:"adult(s)",ch:"child(ren)",inf:"lap infant(s)",upd:"Updated",nf:"We couldn't find this request. Please check the link or contact us.",terms:"Terms and conditions",waTxt:c=>`Hi! About my request ${c}`},
-es:{st:"Estado de la solicitud",req:"Solicitud",hi:n=>n?`¡Hola ${n}!`:"¡Hola!",steps:["Recibida","Cotizada","Pagada","Boleto emitido"],
- m:{new:"Recibimos tu solicitud y nuestro equipo está preparando la cotización. Normalmente respondemos en pocas horas (hora de Nueva York).",quoted:"Te enviamos la cotización. Revisa tu WhatsApp, mensajes o correo. ¿Dudas? Escríbenos abajo.",paid:"Recibimos tu pago. Estamos emitiendo tu boleto y te lo enviaremos en breve.",issued:"Tu boleto fue emitido. ¡Buen viaje!",lost:"Esta solicitud está cerrada. ¿Necesitas una nueva cotización? Escríbenos."},
+es:{st:"Estado de la solicitud",req:"Solicitud",hi:n=>n?`¡Hola ${n}!`:"¡Hola!",steps:["Recibida","Cotizada","Aceptada","Pagada","Boleto emitido"],
+ m:{new:"Recibimos tu solicitud y nuestro equipo está preparando la cotización. Normalmente respondemos en pocas horas (hora de Nueva York).",quoted:"Te enviamos la cotización. Revisa tu WhatsApp, mensajes o correo. ¿Dudas? Escríbenos abajo.",waiting:"Aceptaste la cotización. Confirmamos el pago contigo y emitimos tu pasaje enseguida.",paid:"Recibimos tu pago. Estamos emitiendo tu boleto y te lo enviaremos en breve.",issued:"Tu boleto fue emitido. ¡Buen viaje!",lost:"Esta solicitud está cerrada. ¿Necesitas una nueva cotización? Escríbenos."},
  route:"Ruta",dates:"Fechas",pax:"Pasajeros",cabin:"Cabina",chosen:"Vuelos que elegiste",tk:"Ver mi itinerario",wa:"WhatsApp",mail:"Correo",newq:"Nueva cotización",
  ad:"adulto(s)",ch:"niño(s)",inf:"bebé(s) en brazos",upd:"Actualizado",nf:"No encontramos esta solicitud. Revisa el enlace o contáctanos.",terms:"Términos y condiciones",waTxt:c=>`¡Hola! Sobre mi solicitud ${c}`},
-pt:{st:"Status do pedido",req:"Pedido",hi:n=>n?`Olá, ${n}!`:"Olá!",steps:["Recebido","Cotado","Pago","Passagem emitida"],
- m:{new:"Recebemos o seu pedido e a nossa equipe está preparando a cotação. Normalmente respondemos em poucas horas (horário de Nova York).",quoted:"A cotação foi enviada. Confira seu WhatsApp, SMS ou e-mail. Dúvidas? Fale com a gente abaixo.",paid:"Pagamento recebido. Estamos emitindo a sua passagem e enviamos em seguida.",issued:"Sua passagem foi emitida. Boa viagem!",lost:"Este pedido foi encerrado. Precisa de uma nova cotação? É só mandar mensagem."},
+pt:{st:"Status do pedido",req:"Pedido",hi:n=>n?`Olá, ${n}!`:"Olá!",steps:["Recebido","Cotado","Aceito","Pago","Passagem emitida"],
+ m:{new:"Recebemos o seu pedido e a nossa equipe está preparando a cotação. Normalmente respondemos em poucas horas (horário de Nova York).",quoted:"A cotação foi enviada. Confira seu WhatsApp, SMS ou e-mail. Dúvidas? Fale com a gente abaixo.",waiting:"Você aceitou a cotação. Vamos confirmar o pagamento com você e emitir sua passagem em seguida.",paid:"Pagamento recebido. Estamos emitindo a sua passagem e enviamos em seguida.",issued:"Sua passagem foi emitida. Boa viagem!",lost:"Este pedido foi encerrado. Precisa de uma nova cotação? É só mandar mensagem."},
  route:"Rota",dates:"Datas",pax:"Passageiros",cabin:"Cabine",chosen:"Voos que você escolheu",tk:"Ver meu itinerário",wa:"WhatsApp",mail:"E-mail",newq:"Nova cotação",
  ad:"adulto(s)",ch:"criança(s)",inf:"bebê(s) de colo",upd:"Atualizado",nf:"Não encontramos este pedido. Confira o link ou fale com a gente.",terms:"Termos e condições",waTxt:c=>`Olá! Sobre o meu pedido ${c}`}};
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
@@ -70,7 +82,7 @@ const fd=d=>d?new Date(d+"T12:00:00").toLocaleDateString(lang==="en"?"en-US":lan
 function draw(){const L=T[lang];document.documentElement.lang=lang==="pt"?"pt-BR":lang;document.title="flywise · "+L.st;
   document.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lang));
   if(!R){$("app").innerHTML=`<div class="empty"><p>${esc(L.nf)}</p><div class="btns" style="justify-content:center"><a class="btn acc" href="https://wa.me/${US}" target="_blank" rel="noopener">${L.wa}</a><a class="btn gh" href="mailto:${MAIL}">${L.mail}</a></div></div>`;return}
-  const ord=["new","quoted","paid","issued"],ix=ord.indexOf(R.status),lost=R.status==="lost";
+  const ord=["new","quoted","waiting","paid","issued"],ix=ord.indexOf(R.status),lost=R.status==="lost";
   const pax=[R.adults?R.adults+" "+L.ad:"",R.children?R.children+" "+L.ch:"",R.lap_infants?R.lap_infants+" "+L.inf:""].filter(Boolean).join(" · ");
   const ch=[R.chosen_out,R.chosen_ret].filter(Boolean).join(" | ").split(" | ").filter(Boolean);
   const wa=`https://wa.me/${lang==="pt"?BR:US}?text=${encodeURIComponent(L.waTxt(R.code||""))}`;
@@ -84,8 +96,46 @@ function draw(){const L=T[lang];document.documentElement.lang=lang==="pt"?"pt-BR
     <div><small>${esc(L.dates)}</small><b>${esc(fd(R.depart))}${R.return_date?" – "+esc(fd(R.return_date)):""}</b></div>
     <div><small>${esc(L.pax)}</small><b>${esc(pax)}</b></div><div><small>${esc(L.cabin)}</small><b>${esc(R.cabin||"")}</b></div></div></div>
    ${ch.length?`<div><h2>${esc(L.chosen)}</h2><ul class="fl">${ch.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+   ${paxCard(lost)}
    <div class="btns"><a class="btn" href="${wa}" target="_blank" rel="noopener">${L.wa}</a><a class="btn gh" href="mailto:${MAIL}?subject=${encodeURIComponent(R.code||"")}">${L.mail}</a>${lost||R.status==="issued"?`<a class="btn gh" href="index.html">${esc(L.newq)}</a>`:""}</div></div>
   <div class="ft">${esc(L.upd)}: ${esc(new Date(R.updated_at||R.created_at).toLocaleString(lang==="en"?"en-US":lang==="es"?"es":"pt-BR",{dateStyle:"medium",timeStyle:"short",timeZone:"America/New_York"}))} (New York) · <a href="terms.html#${lang}">${esc(L.terms)}</a></div></div>`}
+/* ===== completar os dados dos passageiros pelo link ===== */
+Object.assign(T.en,{pxH:"Passenger details",pxNeed:"To issue your tickets we need each passenger's details exactly as they appear on the passport or ID.",pxDone:"✓ We received the passenger details.",
+  pxN:"Passenger",pxFn:"First and middle names (as on the document)",pxLn:"Last name(s)",pxDob:"Date of birth",pxSx:"Sex",pxF:"Female",pxM:"Male",pxDt:"Document",pxDts:["Passport","National ID","RG (Brazil)"],
+  pxDn:"Document number",pxDc:"Issuing country",pxNa:"Nationality",pxEx:"Expiration date",pxSp:"Special assistance (optional)",pxOk:"I authorize flywise to use this data only to issue my tickets.",
+  pxSend:"Send details",pxErr:"Please fill in all the fields.",pxFail:"We couldn't save it. Please message us on WhatsApp.",pxExpBad:"Expires before the trip ends.",pxExp6:"Less than 6 months of validity after the trip: many countries require 6 months."});
+Object.assign(T.es,{pxH:"Datos de los pasajeros",pxNeed:"Para emitir tus pasajes necesitamos los datos de cada pasajero exactamente como aparecen en el pasaporte o documento.",pxDone:"✓ Recibimos los datos de los pasajeros.",
+  pxN:"Pasajero",pxFn:"Nombre(s) (como en el documento)",pxLn:"Apellido(s)",pxDob:"Fecha de nacimiento",pxSx:"Sexo",pxF:"Femenino",pxM:"Masculino",pxDt:"Documento",pxDts:["Pasaporte","DNI / Cédula","RG (Brasil)"],
+  pxDn:"Número del documento",pxDc:"País de emisión",pxNa:"Nacionalidad",pxEx:"Fecha de vencimiento",pxSp:"Asistencia especial (opcional)",pxOk:"Autorizo a flywise a usar estos datos solo para emitir mis pasajes.",
+  pxSend:"Enviar datos",pxErr:"Completa todos los campos.",pxFail:"No pudimos guardarlo. Escríbenos por WhatsApp.",pxExpBad:"Vence antes de terminar el viaje.",pxExp6:"Menos de 6 meses de validez después del viaje: muchos países exigen 6 meses."});
+Object.assign(T.pt,{pxH:"Dados dos passageiros",pxNeed:"Para emitir suas passagens precisamos dos dados de cada passageiro exatamente como estão no passaporte ou documento.",pxDone:"✓ Recebemos os dados dos passageiros.",
+  pxN:"Passageiro",pxFn:"Nome(s) (como no documento)",pxLn:"Sobrenome(s)",pxDob:"Data de nascimento",pxSx:"Sexo",pxF:"Feminino",pxM:"Masculino",pxDt:"Documento",pxDts:["Passaporte","Identidade (ID)","RG"],
+  pxDn:"Número do documento",pxDc:"País de emissão",pxNa:"Nacionalidade",pxEx:"Data de validade",pxSp:"Atendimento especial (opcional)",pxOk:"Autorizo a flywise a usar estes dados somente para emitir minhas passagens.",
+  pxSend:"Enviar dados",pxErr:"Preencha todos os campos.",pxFail:"Não conseguimos salvar. Fale com a gente pelo WhatsApp.",pxExpBad:"Vence antes do fim da viagem.",pxExp6:"Menos de 6 meses de validade depois da viagem: vários países exigem 6 meses."});
+const pxTypes=()=>R?[...Array(+R.adults||1).fill("ad"),...Array(+R.children||0).fill("ch"),...Array(+R.lap_infants||0).fill("inf")]:[];
+function paxCard(lost){if(!R||lost||R.status==="issued")return "";const L=T[lang];
+  if(+R.pax_count>0)return `<div class="pxc"><p class="pxdone">${esc(L.pxDone)}</p></div>`;
+  if(!R.pax_pending)return "";
+  const tday=new Date().toISOString().slice(0,10),tyL={ad:L.ad,ch:L.ch,inf:L.inf};
+  return `<div class="pxc"><h2>${esc(L.pxH)}</h2><p>${esc(L.pxNeed)}</p><form id="pxF" novalidate>${pxTypes().map((ty,i)=>`<fieldset><legend>${esc(L.pxN)} ${i+1} · ${esc(tyL[ty]||"")}</legend><div class="pxg">
+    <label>${esc(L.pxFn)}<input id="fn${i}" required maxlength="80"></label><label>${esc(L.pxLn)}<input id="ln${i}" required maxlength="80"></label>
+    <label>${esc(L.pxDob)}<input id="db${i}" type="date" required max="${tday}"></label><label>${esc(L.pxSx)}<select id="sx${i}" required><option value="">—</option><option value="F">${esc(L.pxF)}</option><option value="M">${esc(L.pxM)}</option></select></label>
+    <label>${esc(L.pxDt)}<select id="dt${i}">${L.pxDts.map((x,k)=>`<option value="${["passport","id","rg"][k]}">${esc(x)}</option>`).join("")}</select></label><label>${esc(L.pxDn)}<input id="dn${i}" required maxlength="40"></label>
+    <label>${esc(L.pxDc)}<input id="dc${i}" required maxlength="60"></label><label>${esc(L.pxNa)}<input id="na${i}" required maxlength="60"></label>
+    <label>${esc(L.pxEx)}<input id="ex${i}" type="date" required min="${tday}" data-ex="${i}"><small id="xw${i}" class="xw"></small></label><label>${esc(L.pxSp)}<input id="sp${i}" maxlength="300"></label>
+    </div></fieldset>`).join("")}
+    <label class="ok"><input type="checkbox" id="pxOk" required> ${esc(L.pxOk)}</label><p class="xw" id="pxMsg"></p><button class="btn acc" type="submit">${esc(L.pxSend)}</button></form></div>`}
+function pxExp(el){const L=T[lang],i=el.dataset.ex,w=$("xw"+i),end=R.return_date||R.depart;el.setCustomValidity("");w.textContent="";if(!el.value||!end)return;
+  if(el.value<end){el.setCustomValidity(L.pxExpBad);w.textContent="⛔ "+L.pxExpBad;return}const d=new Date(end+"T12:00:00");d.setMonth(d.getMonth()+6);if(el.value<d.toISOString().slice(0,10))w.textContent="⚠️ "+L.pxExp6}
+document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.ex!=null)pxExp(e.target)});
+document.addEventListener("submit",async e=>{if(e.target.id!=="pxF")return;e.preventDefault();const f=e.target,L=T[lang];f.querySelectorAll("[data-ex]").forEach(pxExp);
+  if(!f.checkValidity()){$("pxMsg").textContent=L.pxErr;f.reportValidity();return}
+  const rows=pxTypes().map((ty,i)=>({ptype:ty,first_name:$("fn"+i).value.trim(),last_name:$("ln"+i).value.trim(),dob:$("db"+i).value,sex:$("sx"+i).value,doc_type:$("dt"+i).value,
+    doc_number:$("dn"+i).value.trim(),doc_country:$("dc"+i).value.trim(),nationality:$("na"+i).value.trim(),doc_expiry:$("ex"+i).value,special:$("sp"+i).value.trim()}));
+  const b=f.querySelector("button[type=submit]");b.disabled=true;
+  try{const C=window.RC_CONFIG||{},sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:false}});const {data,error}=await sb.rpc("add_passengers",{t:tok,rows});
+    if(error||!data||!data.ok)throw new Error((error&&error.message)||(data&&data.error)||"x");R.pax_count=data.n;R.pax_pending=false;draw()}
+  catch(err){b.disabled=false;$("pxMsg").textContent=L.pxFail}});
 document.querySelectorAll("[data-l]").forEach(b=>b.addEventListener("click",()=>{lang=b.dataset.l;draw()}));
 (async()=>{const C=window.RC_CONFIG||{};
   if(/^[0-9a-f-]{36}$/i.test(tok)&&C.url&&window.supabase){try{const sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:false}});const {data}=await sb.rpc("get_request_status",{t:tok});R=data||null}catch(e){R=null}}
